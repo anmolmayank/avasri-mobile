@@ -2,9 +2,11 @@ name: Avasri Mobile CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -15,7 +17,7 @@ concurrency:
 
 jobs:
   quality-check:
-    name: Lint and Type Check
+    name: Mobile Quality Checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -29,14 +31,19 @@ jobs:
           node-version: 26.5.0
           cache: npm
 
+      - name: Show runtime versions
+        run: |
+          node --version
+          npm --version
+
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Run ESLint
         run: npm run lint
 
       - name: Run TypeScript check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Run Expo Doctor
-        run: npx --yes expo-doctor
+        run: npm run doctor
