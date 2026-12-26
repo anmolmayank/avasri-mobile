@@ -1,7 +1,7 @@
 import { ENV } from "@/config/env";
 import {
-    getAccessToken,
-    getSelectedPropertyId,
+  getAccessToken,
+  getSelectedPropertyId,
 } from "../storage/secure-storage";
 import { ApiError } from "./api-error";
 
@@ -36,11 +36,12 @@ type ApiRequestOptions = Omit<RequestInit, "headers"> & {
  * Reusable API request function.
  *
  * Responsibilities:
- * 1. Build the complete API URL.
- * 2. Attach JWT when available.
- * 3. Attach property context when provided.
- * 4. Parse the standard API response.
- * 5. Normalize backend errors.
+ * 1. Validate API configuration.
+ * 2. Build the complete API URL.
+ * 3. Attach JWT when available.
+ * 4. Attach property context when provided.
+ * 5. Parse the standard API response.
+ * 6. Normalize backend errors.
  */
 async function request<T>(
   endpoint: string,
@@ -52,6 +53,15 @@ async function request<T>(
     skipAuth = false,
     ...fetchOptions
   } = options;
+
+  // Validate API configuration before making a request.
+  // This allows the application to build without a backend URL,
+  // but prevents API requests from using an invalid URL.
+  if (!ENV.API_BASE_URL) {
+    throw new Error(
+      "API configuration is missing. Please configure EXPO_PUBLIC_API_URL.",
+    );
+  }
 
   const headers = new Headers(customHeaders);
 
